@@ -7,6 +7,8 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomePage } from './components/HomePage';
+import { RouteProgressBar } from './components/RouteProgressBar';
+import { SplashScreen } from './components/SplashScreen';
 import type { PageId } from './data/portfolio';
 
 const PackagesPage = lazy(() =>
@@ -61,10 +63,12 @@ export default function App() {
     return readPageFromHash();
   });
   const [selectedPackage, setSelectedPackage] = useState<string | null>(null);
+  const [transitionKey, setTransitionKey] = useState(0);
 
   useEffect(() => {
     const onHashChange = () => {
       setCurrentPage(readPageFromHash());
+      setTransitionKey((k) => k + 1);
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', onHashChange);
@@ -72,6 +76,9 @@ export default function App() {
   }, []);
 
   const handleNavigate = (page: PageId) => {
+    if (page !== currentPage) {
+      setTransitionKey((k) => k + 1);
+    }
     setCurrentPage(page);
     const nextHash = page === 'home' ? '#/' : `#/${page}`;
     if (window.location.hash !== nextHash) {
@@ -86,7 +93,9 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#FAFAFA] text-zinc-900">
+    <div className="flex min-h-screen flex-col bg-[#F5F8FD] text-zinc-900">
+      <SplashScreen />
+      <RouteProgressBar transitionKey={transitionKey} />
       <Header currentPage={currentPage} onNavigate={handleNavigate} />
       <main className="flex-1">
         <Suspense fallback={<PageFallback />}>
