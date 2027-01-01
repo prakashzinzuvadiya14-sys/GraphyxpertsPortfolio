@@ -106,7 +106,7 @@ export default function App() {
           )}
         </Suspense>
       </main>
-      <Footer onNavigate={handleNavigate} />
+      <Footer currentPage={currentPage} onNavigate={handleNavigate} />
     </div>
   );
 }
